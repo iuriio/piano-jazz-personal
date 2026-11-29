@@ -114,7 +114,7 @@ export const VOICINGS: Voicing[] = [
     label: '4ths',
     qualities: ['m7', '7'],
     lh: ['7', "3'"],
-    rh: ["5'", "1''", "11''"], // Cm7: Bb3 Eb4 / G4 C5 F5
+    rh: ["5'", "1''", "11'"], // Cm7: Bb3 Eb4 / G4 C5 F5
     note: 'Quartal.',
   },
   {

@@ -67,6 +67,10 @@ describe('voicingToMidi', () => {
     expect(voicingToMidi(v('kenny-barron'), 'm7', C3)).toEqual([48, 55, 62, 63, 70, 77])
   })
 
+  it('4ths on Cm7 = Bb3 Eb4 / G4 C5 F5: the top F is an octave above the C, not two', () => {
+    expect(voicingToMidi(v('fourths'), 'm7', C3)).toEqual([58, 63, 67, 72, 77])
+  })
+
   it('So What on Cm7 starts below the root', () => {
     expect(voicingToMidi(v('so-what'), 'm7', C3)).toEqual([43, 48, 53, 58, 62])
   })

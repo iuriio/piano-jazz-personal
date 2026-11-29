@@ -97,6 +97,9 @@ export default function App() {
             <h1>
               keytrainer<span className="caret" aria-hidden="true" />
             </h1>
+            <a className="pocket-link" href="/pocket/" title="Jazz theory lessons for your phone">
+              pocket
+            </a>
             <AccompanyHost />
 
             <div className="topbar-row">
