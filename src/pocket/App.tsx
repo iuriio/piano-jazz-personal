@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LESSONS, UNIT_OF, type Lesson as LessonT } from './course'
 import type { Exercise } from './items'
 import { Lesson, type Mode, type Result } from './Lesson'
@@ -21,6 +21,8 @@ import {
   type Progress,
 } from './progress'
 import { setSoundOn, warmUp } from './sound'
+import { merge } from './sync'
+import { ImportModal, PasteBox, SendSheet, progressInLink } from './Sync'
 
 type Screen =
   | { at: 'home' }
@@ -37,8 +39,19 @@ export default function App() {
   })
   const [screen, setScreen] = useState<Screen>({ at: 'home' })
   const [settings, setSettings] = useState(false)
+  /** Progress that came from another device, waiting for a yes. */
+  const [incoming, setIncoming] = useState<Progress | null>(null)
 
   const update = useCallback((f: (p: Progress) => Progress) => setProgress((p) => save(f(p))), [])
+
+  // A link opened in a tab where pocket is already open only changes the hash:
+  // no reload, so listen for that too.
+  useEffect(() => {
+    const check = () => void progressInLink().then((p) => p && setIncoming(p))
+    check()
+    window.addEventListener('hashchange', check)
+    return () => window.removeEventListener('hashchange', check)
+  }, [])
   const due = useMemo(() => dueItems(progress, Date.now()).length, [progress, screen])
 
   const begin = (mode: Mode, title: string, hue: number, pool: string[], lesson?: LessonT) => {
@@ -101,7 +114,28 @@ export default function App() {
         onBlitz={() => begin('blitz', 'Blitz', 2, blitzPool())}
         onSettings={() => setSettings(true)}
       />
-      {settings && <Settings progress={progress} update={update} onClose={() => setSettings(false)} />}
+      {settings && (
+        <Settings
+          progress={progress}
+          update={update}
+          onReceive={(p) => {
+            setSettings(false)
+            setIncoming(p)
+          }}
+          onClose={() => setSettings(false)}
+        />
+      )}
+      {incoming && (
+        <ImportModal
+          here={progress}
+          there={incoming}
+          onMerge={() => {
+            update((p) => merge(p, incoming))
+            setIncoming(null)
+          }}
+          onCancel={() => setIncoming(null)}
+        />
+      )}
     </>
   )
 }
@@ -182,8 +216,20 @@ function Confetti() {
   )
 }
 
-function Settings({ progress, update, onClose }: { progress: Progress; update: (f: (p: Progress) => Progress) => void; onClose: () => void }) {
+function Settings({
+  progress,
+  update,
+  onReceive,
+  onClose,
+}: {
+  progress: Progress
+  update: (f: (p: Progress) => Progress) => void
+  onReceive: (p: Progress) => void
+  onClose: () => void
+}) {
   const [confirm, setConfirm] = useState(false)
+  const [sending, setSending] = useState(false)
+  if (sending) return <SendSheet progress={progress} onClose={() => setSending(false)} />
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label="settings" onClick={onClose}>
       <div className="modal-box" onClick={(e) => e.stopPropagation()}>
@@ -213,7 +259,15 @@ function Settings({ progress, update, onClose }: { progress: Progress; update: (
             </button>
           ))}
         </div>
-        <p className="settings-note">Add this page to your home screen to open it like an app. Progress is kept in this browser only.</p>
+        <h3>Other devices</h3>
+        <button type="button" className="btn btn-ghost" onClick={() => setSending(true)}>
+          send my progress
+        </button>
+        <PasteBox onProgress={onReceive} />
+        <p className="settings-note">
+          Progress lives in this browser. To carry it to another device, send it as a link and open or paste it there; the two are merged.
+          On an iPhone, the home-screen app keeps its own progress apart from Safari: paste the link here inside the app.
+        </p>
         {confirm ? (
           <button
             type="button"
