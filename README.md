@@ -6,6 +6,8 @@ MIDI piano practice: jazz voicings and shredding.
 
 The app has its own voice, so it makes sound on its own without a synth or a DAW open: a **lead** (warm, deliberately capped in brightness — it plays under an exercise for a long stretch) and a **piano** (struck partials with separate decays, damper on the sustain pedal). Both are synthesized, nothing is downloaded. Pick one — or **off**, to let your own module make the sound — next to `sound` in the header.
 
+On a phone, **[keytrainer pocket](https://keytrainer.iuri.io/pocket/)** drills the same theory away from the piano, a few minutes a day — see [Pocket](#pocket) below.
+
 To run locally:
 
 ```bash
@@ -125,3 +127,25 @@ Modes: ladder (default), burst (play one rep, rest one), accelerating (the click
 Set the keyboard range under *Keyboard and input* — the **Detect** button records the lowest and the highest note you play. The default is C2–C6, a 49-key controller. You can play from the computer keyboard when the controller is not on the desk.
 
 `npm test` covers transposition, validation, the MIDI message parser, expanding the shred patterns into all 12 keys, the played×expected alignment and the tempo climb.
+
+## Pocket
+
+**https://keytrainer.iuri.io/pocket/** — the theory half of keytrainer, for a phone and no keyboard. Short lessons, a streak, a daily goal: a few minutes on the bus keep the facts fast for when you sit at the piano. It is a second page of the same site and the same deploy ([`pocket/index.html`](pocket/index.html), code in [`src/pocket/`](src/pocket/)); add it to the home screen and it opens like an app, and works offline after the first visit.
+
+The path has eight units, in the order the drills above teach: **intervals**, **seventh chords**, **ear**, **guide tones**, **2-5-1** (major, minor and the 12-key walk), **voicings** (shells, rootless, So What, 4ths, Kenny Barron), **scales** and **changes** (numerals, the 1-6-2-5, the jazz blues). Every question is generated from the same tables the keyboard app drills from — `voicings.ts`, `drills/intervals.ts`, `drills/sevenths.ts`, `drills/twoFiveOne.ts`, `drills/improv.ts` — so a fix there reaches both.
+
+Each fact is asked several ways, harder once it is known better:
+
+- **pick** the note, the chord, the key, the voicing's name
+- **tap it on the keys** — a touch keyboard; a chord or a scale counts in any octave and order, a voicing as the exact shape in any octave
+- **spell it with tiles**, in order: a chord from the root, the ii–V–I of a key, a guide tone line, a voicing's right hand
+- **what scale is this?** — a hand-written card with a row of notes, spelled the way jazz spells them: G A♭ A♯ B D♭ D♯ F is G altered, its tensions written as tensions (♭9 ♯9 3 ♭5 ♯5 ♭7). Once it is known, the card sometimes shows the same notes the plain way. **Spot the wrong note** hands you a card with one note off.
+- **hear it** on the sampled grand: intervals, chord qualities, major or minor 2-5-1, which note is on top of a shell (A or B), which scale
+- **fill in the chart** — a lead sheet with one chord missing
+- **match the pairs**, **true or false**
+
+Notes are spelled as counted: the 7th of F♯maj7 is E♯ and the 3rd of A♭m7 is C♭ (only double accidentals become the plain key). The keyboard drills simplify those, since there the answer is a key; here the spelling is half the question.
+
+Every answer goes into the same spaced repetition as the speed drills ([`drills/focus.ts`](src/drills/focus.ts)): a fast answer pushes a question further away, a miss brings it back within seconds and once more at the end of the lesson. **Review** asks whatever is due; **blitz** is sixty seconds of quick questions from what you have seen, with a combo multiplier. A locked lesson can be **tested out** of: three misses and it is over. Lessons open one after another inside a unit; every unit's first lesson is open from the start.
+
+Progress lives in the browser (`localStorage`), like the drills' statistics. The content is a table in [`src/pocket/course.ts`](src/pocket/course.ts) (units and lessons) and [`src/pocket/scales.ts`](src/pocket/scales.ts) (scales, with the chord each goes over and the mode it is of); the question types are in [`src/pocket/items.ts`](src/pocket/items.ts). To add a lesson, add it to the course table.
