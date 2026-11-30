@@ -35,6 +35,14 @@ const NEXT_AFTER_FAST_MS = 450
 const NEXT_AFTER_OTHER_MS = 900
 
 /**
+ * Chooses the next question in focus mode. `asked` counts the questions put
+ * up so far in this sitting. Without one, focus.ts's pickNext decides.
+ */
+export type Picker = (stats: SpeedStats, ids: string[], now: number, last: string | null, asked: number) => string
+
+const defaultPick: Picker = (stats, ids, now, last) => pickNext(stats, ids, now, last)
+
+/**
  * One question at a time against the clock, shared by the speed drills.
  *
  * Only the first answer to a question is recorded: a miss stays a miss even
@@ -44,12 +52,15 @@ const NEXT_AFTER_OTHER_MS = 900
  *
  * `ids` are the questions switched on, in the order focus mode introduces them.
  */
-export function useSpeedRound(storeKey: string, ids: string[], practice: Practice) {
+export function useSpeedRound(storeKey: string, ids: string[], practice: Practice, pick: Picker = defaultPick) {
   const runKey = `${practice}|${ids.join(',')}`
   const idsRef = useRef(ids)
   idsRef.current = ids
   const practiceRef = useRef(practice)
   practiceRef.current = practice
+  const pickRef = useRef(pick)
+  pickRef.current = pick
+  const askedRef = useRef(0)
 
   const queueRef = useRef<string[]>([])
   const startedAt = useRef(0)
@@ -64,7 +75,7 @@ export function useSpeedRound(storeKey: string, ids: string[], practice: Practic
   const [state, setState] = useState<Round>(() => ({
     id:
       practice === 'focus'
-        ? pickNext(loadSpeed(storeKey), ids, Date.now(), null)
+        ? pick(loadSpeed(storeKey), ids, Date.now(), null, 0)
         : ids[Math.floor(Math.random() * ids.length)],
     round: 0,
     verdict: { kind: 'pending' },
@@ -85,7 +96,8 @@ export function useSpeedRound(storeKey: string, ids: string[], practice: Practic
     if (timerRef.current) clearTimeout(timerRef.current)
     let id: string
     if (practiceRef.current === 'focus') {
-      id = pickNext(loadSpeed(storeKey), idsRef.current, Date.now(), idRef.current)
+      askedRef.current++
+      id = pickRef.current(loadSpeed(storeKey), idsRef.current, Date.now(), idRef.current, askedRef.current)
     } else {
       const d = draw(queueRef.current, idsRef.current, idRef.current)
       queueRef.current = d.queue

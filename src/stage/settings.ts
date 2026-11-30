@@ -31,7 +31,7 @@ export const DRILLS: DrillId[] = ['intervals', 'sevenths', 'ii-v-i', 'voicing', 
 
 export const DRILL_LABEL: Record<DrillId, string> = {
   intervals: 'intervals in 2s',
-  sevenths: '7th chords in 2s',
+  sevenths: '7th chord ladder',
   'ii-v-i': '2-5-1 in 12 keys',
   voicing: 'voicings',
   'solo-flow': 'never stop',

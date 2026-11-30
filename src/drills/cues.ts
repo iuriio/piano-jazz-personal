@@ -5,7 +5,7 @@ import { getAudioContext, getMasterBus } from '../audio'
 // step down for wrong. Short and quiet on purpose — they land on top of the
 // chord you are still holding.
 
-export type Cue = 'right' | 'slow' | 'wrong'
+export type Cue = 'right' | 'slow' | 'wrong' | 'learned' | 'level'
 
 type Blip = { hz: number; at: number; len: number; gain: number; type: OscillatorType }
 
@@ -18,6 +18,20 @@ const CUES: Record<Cue, Blip[]> = {
   wrong: [
     { hz: 233.1, at: 0, len: 0.14, gain: 0.09, type: 'triangle' }, // Bb3
     { hz: 196, at: 0.09, len: 0.24, gain: 0.09, type: 'triangle' }, // G3
+  ],
+  // A chord learned: the chime, a step higher, rising on.
+  learned: [
+    { hz: 1318.5, at: 0.18, len: 0.14, gain: 0.06, type: 'sine' }, // E6
+    { hz: 1568, at: 0.25, len: 0.14, gain: 0.06, type: 'sine' }, // G6
+    { hz: 2093, at: 0.32, len: 0.3, gain: 0.06, type: 'sine' }, // C7
+  ],
+  // A rung of the ladder: a major 7 arpeggio going up.
+  level: [
+    { hz: 523.3, at: 0.15, len: 0.5, gain: 0.06, type: 'triangle' }, // C5
+    { hz: 659.3, at: 0.25, len: 0.5, gain: 0.06, type: 'triangle' }, // E5
+    { hz: 784, at: 0.35, len: 0.5, gain: 0.06, type: 'triangle' }, // G5
+    { hz: 987.8, at: 0.45, len: 0.6, gain: 0.06, type: 'triangle' }, // B5
+    { hz: 1046.5, at: 0.55, len: 0.9, gain: 0.07, type: 'sine' }, // C6
   ],
 }
 

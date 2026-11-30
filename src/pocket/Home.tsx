@@ -108,7 +108,7 @@ export function Home({ progress, due, onStart, onTest, onReview, onBlitz, onSett
         />
       ))}
       <p className="foot">
-        Practise at the piano on <a href="/">keytrainer</a>. Progress lives in this browser.
+        Practise at the piano on <a href="/">keytrainer</a>. Progress lives in this browser: send it to another device from settings.
       </p>
     </div>
   )

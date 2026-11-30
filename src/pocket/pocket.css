@@ -627,6 +627,32 @@ button.card-note:active { background: #f1eee4; }
 .seg button small { font-weight: 500; font-size: 11px; color: var(--dim); }
 .seg button[data-on] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
 .settings-note { font-size: 13px; color: var(--dim) !important; }
+.modal-box { max-height: 92dvh; overflow-y: auto; }
+
+.qr { width: min(240px, 70vw); margin: 4px auto; padding: 10px; background: #fff; border-radius: 14px; }
+.qr svg { display: block; width: 100%; height: auto; }
+
+.paste { display: grid; gap: 8px; }
+.paste textarea {
+  width: 100%;
+  resize: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--fg);
+  background: var(--panel-2);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.paste textarea[aria-invalid] { border-color: var(--bad); }
+.paste-bad { margin: 0 !important; color: var(--bad) !important; font-size: 13px; }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.compare div { border: 2px solid var(--border); border-radius: 16px; padding: 10px 12px; display: grid; gap: 2px; }
+.compare div:first-child { border-color: var(--accent); }
+.compare span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); font-weight: 700; }
+.compare b { font-size: 22px; font-family: var(--mono); }
+.compare small { color: var(--dim); }
 
 /* ---- result ------------------------------------------------------------------ */
 

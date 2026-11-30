@@ -29,10 +29,10 @@ The 10 voicings live in [`src/voicings.ts`](src/voicings.ts), written as degrees
 The first three follow the order of a jazz piano lesson: count intervals, build the seventh chords, then run the 2-5-1 through every key. They live in [`src/drills/`](src/drills/).
 
 - **Intervals in 2s** — "minor 7th above F♯": play the note, any octave. The clock stops on the first note.
-- **7th chords in 2s** — a chord symbol, all 12 roots in random order. Root position, any octave; the clock stops when the last note lands. maj7, m7 and 7 are on by default (36 chords); ø, °7, m(maj7), 6, m6 and 7♯5 can be switched on.
+- **7th chord ladder** — a chord symbol, root position, any octave; the clock stops when the last note lands. The drill picks the chords itself, climbing a ladder (below).
 - **2-5-1 in 12 keys** — major or minor, in close position, shells or rootless voicings. The keys follow the lesson's walk: the one turns minor and becomes the two of the next key, and after six keys the two starts a half step up for the other six. Every chord is checked note for note, so the voice leading is part of the answer; the octave is yours to pick.
 
-The two speed drills build up **five questions at a time**, like a flashcard deck with spaced repetition ([`src/drills/focus.ts`](src/drills/focus.ts)):
+Both speed drills build up **five questions at a time**, like a flashcard deck with spaced repetition ([`src/drills/focus.ts`](src/drills/focus.ts)):
 
 - The first five are five different things over one root — the major and minor 3rd, 5th, and minor and major 7th above C, i.e. the chord tones of C — then the same from F, G, D… The extensions (9th, 11th, ♯11) come after every chord tone from every root, and the rest (♭9, 13th, ♭13) last.
 - Every answer under two seconds moves a question up a step and pushes its next showing further away: 20 seconds, a minute, then 5 minutes, half an hour, a day, 3 days, a week, three weeks.
@@ -40,7 +40,15 @@ The two speed drills build up **five questions at a time**, like a flashcard dec
 - A miss starts the question over and brings it back within seconds; a right but slow answer sends it back into learning.
 - The sidebar shows what is in focus with its steps, and the panel next to the chord card is the map of every question: empty, faded while it is being learned, solid once known.
 
-Only the first answer to a question is recorded, and an answer that takes more than ten seconds is treated as you having stepped away, not as slow. `practice → everything, random` switches the build-up off and runs through everything switched on in random order, with a miss or a slow answer coming back a few questions later.
+Only the first answer to a question is recorded, and an answer that takes more than ten seconds is treated as you having stepped away, not as slow. In the interval drill, `practice → everything, random` switches the build-up off and runs through everything switched on in random order, with a miss or a slow answer coming back a few questions later.
+
+The **7th chord ladder** has no switches: it climbs on its own ([`src/drills/ladder.ts`](src/drills/ladder.ts)).
+
+- One chord type at a time — major 7, minor 7, dominant 7, ø, °7, m(maj7), 6, m6, 7♯5 — and the next only opens once all twelve of the last are learned. A level-up says so.
+- Inside a type, the twelve roots go from the easiest to play to the hardest: every black key in the chord counts, and a black root counts half again. Major 7 opens on Cmaj7 and Fmaj7 (all white) and ends on Bmaj7 and F♯maj7; minor 7 opens on Dm7, Am7, Em7.
+- It never moves on before the right chord is played, however long that takes; only an answer inside two seconds is a step toward learned, and after two seconds the strip says so (*no rush · play it right*) instead of looking like time ran out.
+- Every six chords or so a learned one is thrown back in, unannounced on the keys but tagged *throwback* on screen: fast, and nothing changes; slow or wrong, and it goes back to be learned again.
+- The strip shows the level, the type's twelve chords as pips, the fast answers in a row, and a moment when a chord is learned. The progress is the same store the drill always used, so what was known before is still known.
 
 In the 2-5-1, a **clean lap** is all 12 keys with the notes hidden and no wrong chord; three in a row is the bar for moving on. The shapes are a table in [`src/drills/twoFiveOne.ts`](src/drills/twoFiveOne.ts), written as semitones from the two chord's root so the voice leading is visible in the numbers. To fix or add a shape, edit only that table.
 
@@ -148,4 +156,4 @@ Notes are spelled as counted: the 7th of F♯maj7 is E♯ and the 3rd of A♭m7 
 
 Every answer goes into the same spaced repetition as the speed drills ([`drills/focus.ts`](src/drills/focus.ts)): a fast answer pushes a question further away, a miss brings it back within seconds and once more at the end of the lesson. **Review** asks whatever is due; **blitz** is sixty seconds of quick questions from what you have seen, with a combo multiplier. A locked lesson can be **tested out** of: three misses and it is over. Lessons open one after another inside a unit; every unit's first lesson is open from the start.
 
-Progress lives in the browser (`localStorage`), like the drills' statistics. The content is a table in [`src/pocket/course.ts`](src/pocket/course.ts) (units and lessons) and [`src/pocket/scales.ts`](src/pocket/scales.ts) (scales, with the chord each goes over and the mode it is of); the question types are in [`src/pocket/items.ts`](src/pocket/items.ts). To add a lesson, add it to the course table.
+Progress lives in the browser (`localStorage`), like the drills' statistics. There is no account and no server: to carry it to another device, **settings → send my progress** makes a link with the progress packed inside it (after the `#`, so it never reaches a server), to share, copy or scan as a QR code. Open it on the other device, or paste it under settings there — on an iPhone the home-screen app keeps its own storage apart from Safari, so paste it inside the app. Receiving **merges**: of every day, lesson and question the further-along record wins, so a link can go both ways any number of times and nothing is lost ([`src/pocket/sync.ts`](src/pocket/sync.ts)). The content is a table in [`src/pocket/course.ts`](src/pocket/course.ts) (units and lessons) and [`src/pocket/scales.ts`](src/pocket/scales.ts) (scales, with the chord each goes over and the mode it is of); the question types are in [`src/pocket/items.ts`](src/pocket/items.ts). To add a lesson, add it to the course table.
