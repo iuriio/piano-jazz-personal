@@ -2969,6 +2969,300 @@ a {
   }
 }
 
+/* ---- the 7th chord ladder ---------------------------------------------------
+   The drill climbs on its own; the strip says where you are on it, how many in
+   a row you have landed, and makes a moment of a chord learned and of a rung
+   climbed. */
+
+.ladder-prompt {
+  align-items: center;
+  overflow: visible;
+}
+
+.ladder-head {
+  display: grid;
+  gap: 6px;
+  min-width: 132px;
+}
+
+.ladder-tag {
+  justify-self: start;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 2px 7px;
+  border: 1px solid var(--border-hover);
+  color: var(--faint);
+}
+
+.ladder-tag.tag-new {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  animation: tag-pop 360ms var(--ease-out);
+}
+
+.ladder-tag.tag-review {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+@keyframes tag-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+}
+
+.ladder-level {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ghost);
+  white-space: nowrap;
+}
+
+.ladder-pips {
+  display: flex;
+  gap: 3px;
+}
+
+.ladder-pips i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--border-hover);
+  transition: background-color 300ms var(--ease-out), border-color 300ms var(--ease-out);
+}
+
+.ladder-pips i[data-state='learning'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.ladder-pips i[data-state='known'] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.ladder-pips i[data-now] {
+  outline: 1px solid var(--fg);
+  outline-offset: 1px;
+}
+
+/* Fast answers in a row. */
+.streak {
+  display: grid;
+  justify-items: center;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--fg-soft);
+  animation: streak-pop 260ms var(--ease-out);
+}
+
+.streak small {
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ghost);
+  margin-top: 3px;
+}
+
+.streak.hot {
+  color: var(--warn);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--warn) 55%, transparent);
+}
+
+@keyframes streak-pop {
+  from { transform: scale(1.5); opacity: 0.3; }
+}
+
+/* A chord learned: a chip that rises out of the strip. A rung climbed: the
+   whole strip lights up, with chord glyphs bursting out. */
+.moment {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.moment-learned {
+  right: 24px;
+  top: -14px;
+  padding: 4px 12px 5px;
+  background: var(--accent);
+  color: var(--bg);
+  animation: learned-rise 1500ms var(--ease-out) forwards;
+}
+
+.moment-learned strong {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.moment-learned span {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@keyframes learned-rise {
+  0% { transform: translateY(16px) scale(0.7); opacity: 0; }
+  15% { transform: translateY(0) scale(1.06); opacity: 1; }
+  25% { transform: scale(1); }
+  80% { opacity: 1; }
+  100% { transform: translateY(-14px); opacity: 0; }
+}
+
+.moment-level,
+.moment-top {
+  inset: -1px;
+  align-content: center;
+  background: color-mix(in srgb, var(--accent) 92%, black);
+  color: var(--bg);
+  animation: level-in 2400ms var(--ease-out) forwards;
+}
+
+.moment-top {
+  background: linear-gradient(100deg, #e0a33a, #f5d36b 50%, #e0a33a);
+  animation-duration: 3200ms;
+}
+
+.moment-level strong,
+.moment-top strong {
+  font-size: 30px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  animation: level-word 600ms var(--ease-out) backwards 120ms;
+}
+
+.moment-level span,
+.moment-top span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes level-in {
+  0% { opacity: 0; transform: scaleY(0.4); }
+  8% { opacity: 1; transform: scaleY(1.04); }
+  12% { transform: none; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes level-word {
+  from { transform: scale(2.2); opacity: 0; letter-spacing: 0.4em; }
+}
+
+.sparks {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.sparks i {
+  position: absolute;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--fg);
+  animation: spark 1100ms var(--ease-out) forwards;
+}
+
+@keyframes spark {
+  from { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.1); opacity: 0; }
+}
+
+/* The ladder in the sidebar: one rung per chord type, bottom first. */
+.ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.ladder li {
+  display: grid;
+  grid-template-columns: 20px 64px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  font-size: 12.5px;
+  color: var(--faint);
+  border-left: 2px solid transparent;
+}
+
+.ladder-n {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: center;
+  color: var(--ghost);
+}
+
+.ladder-name {
+  font-family: var(--mono);
+}
+
+.ladder-bar {
+  height: 5px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.ladder-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 400ms var(--ease-out);
+}
+
+.ladder-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: right;
+  color: var(--ghost);
+}
+
+.ladder li[data-state='now'] {
+  color: var(--fg);
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.ladder li[data-state='now'] .ladder-n {
+  color: var(--accent);
+}
+
+.ladder li[data-state='done'] .ladder-n {
+  color: var(--accent);
+}
+
+.ladder li[data-state='locked'] {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment,
+  .moment strong,
+  .sparks i,
+  .streak,
+  .ladder-tag {
+    animation-duration: 1ms !important;
+  }
+  .moment-learned,
+  .moment-level,
+  .moment-top {
+    animation: none;
+  }
+}
+
 /* ---- the map of what you know --------------------------------------------- */
 
 .speed-panel .speed-grid {
